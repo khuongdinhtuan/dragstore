@@ -1,0 +1,66 @@
+<header class="site-header" role="banner">
+  <div class="container">
+    <a class="site-header__logo" href="{{ shop.url }}" aria-label="{{ shop.name }}">
+      {%- if section.settings.logo != blank -%}
+        <img
+          src="{{ section.settings.logo | img_url: '200x60' }}"
+          alt="{{ shop.name | escape }}"
+          width="200"
+          height="60"
+          loading="eager"
+        >
+      {%- else -%}
+        <span>{{ shop.name }}</span>
+      {%- endif -%}
+    </a>
+
+    <nav class="site-nav" role="navigation" aria-label="{{ 'layout.navigation.title' | t }}">
+      <ul>
+        {%- for link in linklists[section.settings.menu].links -%}
+          <li>
+            <a href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>
+              {{ link.title }}
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+
+    <div class="site-header__icons">
+      <a href="{{ routes.search_url }}" aria-label="{{ 'layout.header.search' | t }}">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M8.5 3a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM2 8.5a6.5 6.5 0 1 1 11.436 4.23l3.857 3.857a.75.75 0 0 1-1.06 1.06l-3.858-3.857A6.5 6.5 0 0 1 2 8.5z" fill="currentColor"/>
+        </svg>
+      </a>
+      <a href="{{ routes.cart_url }}" aria-label="{{ 'layout.cart.title' | t }}" class="cart-icon">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M6 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM16 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM1 1h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 3M7 13l-2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        {%- if cart.item_count > 0 -%}
+          <span class="cart-icon__count" aria-label="{{ 'layout.cart.items_count' | t: count: cart.item_count }}">
+            {{ cart.item_count }}
+          </span>
+        {%- endif -%}
+      </a>
+    </div>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "default": "main-menu",
+      "label": "Menu"
+    }
+  ]
+}
+{% endschema %}
