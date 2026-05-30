@@ -1,0 +1,96 @@
+{%- render 'breadcrumbs' -%}
+
+<section class="product" itemscope itemtype="https://schema.org/Product">
+  <div class="container">
+    <div class="product__media">
+      {%- for image in product.images -%}
+        <img
+          src="{{ image | img_url: '800x800', crop: 'center' }}"
+          srcset="
+            {{ image | img_url: '400x400', crop: 'center' }} 400w,
+            {{ image | img_url: '800x800', crop: 'center' }} 800w,
+            {{ image | img_url: '1200x1200', crop: 'center' }} 1200w
+          "
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          alt="{{ image.alt | escape | default: product.title | escape }}"
+          width="800"
+          height="800"
+          {% if forloop.first %}loading="eager"{% else %}loading="lazy"{% endif %}
+          itemprop="image"
+        >
+      {%- endfor -%}
+    </div>
+
+    <div class="product__info">
+      <h1 class="product__title" itemprop="name">{{ product.title }}</h1>
+
+      {%- if section.settings.show_vendor -%}
+        <p class="product__vendor" itemprop="brand">{{ product.vendor }}</p>
+      {%- endif -%}
+
+      <div itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+        <meta itemprop="priceCurrency" content="{{ cart.currency.iso_code }}">
+        <link itemprop="availability" href="https://schema.org/{% if product.available %}InStock{% else %}OutOfStock{% endif %}">
+
+        <div class="product__price">
+          {%- if product.compare_at_price > product.price -%}
+            <s class="product__price--compare">{{ product.compare_at_price | money }}</s>
+          {%- endif -%}
+          <span class="product__price--current" itemprop="price" content="{{ product.price | money_without_currency }}">
+            {{ product.price | money }}
+          </span>
+        </div>
+      </div>
+
+      {%- form 'product', product -%}
+        {%- unless product.has_only_default_variant -%}
+          {%- for option in product.options_with_values -%}
+            <div class="product__option">
+              <label for="Option-{{ option.position }}">{{ option.name }}</label>
+              <select id="Option-{{ option.position }}" name="options[{{ option.name | escape }}]">
+                {%- for value in option.values -%}
+                  <option value="{{ value | escape }}"{% if option.selected_value == value %} selected{% endif %}>
+                    {{ value }}
+                  </option>
+                {%- endfor -%}
+              </select>
+            </div>
+          {%- endfor -%}
+        {%- endunless -%}
+
+        <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+
+        <button
+          type="submit"
+          name="add"
+          class="product__add-to-cart btn btn--primary"
+          {% unless product.available %}disabled{% endunless %}
+        >
+          {%- if product.available -%}
+            {{ 'products.product.add_to_cart' | t }}
+          {%- else -%}
+            {{ 'products.product.sold_out' | t }}
+          {%- endif -%}
+        </button>
+      {%- endform -%}
+
+      <div class="product__description rte" itemprop="description">
+        {{ product.description }}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product main",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

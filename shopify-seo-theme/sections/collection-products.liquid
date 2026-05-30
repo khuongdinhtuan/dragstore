@@ -1,0 +1,75 @@
+{%- render 'breadcrumbs' -%}
+
+<section class="collection">
+  <div class="container">
+    <header class="collection__header">
+      <h1 class="collection__title">{{ collection.title }}</h1>
+      {%- if collection.description != blank -%}
+        <div class="collection__description rte">{{ collection.description }}</div>
+      {%- endif -%}
+    </header>
+
+    {%- paginate collection.products by section.settings.products_per_page -%}
+      <ul class="product-grid" role="list">
+        {%- for product in collection.products -%}
+          <li>
+            {%- render 'product-card',
+              product: product,
+              show_vendor: section.settings.show_vendor,
+              lazy_load: forloop.index > 4
+            -%}
+          </li>
+        {%- else -%}
+          <li><p>{{ 'collections.general.no_matches' | t }}</p></li>
+        {%- endfor -%}
+      </ul>
+
+      {%- if paginate.pages > 1 -%}
+        <nav class="pagination" aria-label="{{ 'general.pagination.label' | t }}">
+          {%- if paginate.previous -%}
+            <a href="{{ paginate.previous.url }}" class="pagination__prev">
+              {{ 'general.pagination.previous' | t }}
+            </a>
+          {%- endif -%}
+
+          {%- for part in paginate.parts -%}
+            {%- if part.is_link -%}
+              <a href="{{ part.url }}" class="pagination__page">{{ part.title }}</a>
+            {%- else -%}
+              <span class="pagination__page pagination__page--current" aria-current="page">{{ part.title }}</span>
+            {%- endif -%}
+          {%- endfor -%}
+
+          {%- if paginate.next -%}
+            <a href="{{ paginate.next.url }}" class="pagination__next">
+              {{ 'general.pagination.next' | t }}
+            </a>
+          {%- endif -%}
+        </nav>
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collection products",
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "Products per page",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "default": 24
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": false
+    }
+  ]
+}
+{% endschema %}

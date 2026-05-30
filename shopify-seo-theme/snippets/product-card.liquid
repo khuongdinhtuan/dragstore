@@ -1,0 +1,57 @@
+{%- comment -%}
+  Renders a product card.
+  Accepts: product, show_vendor, show_rating, lazy_load
+{%- endcomment -%}
+
+{%- assign show_vendor = show_vendor | default: false -%}
+{%- assign show_rating = show_rating | default: false -%}
+{%- assign lazy_load = lazy_load | default: true -%}
+
+<article class="product-card" itemscope itemtype="https://schema.org/Product">
+  <a class="product-card__link" href="{{ product.url | within: collection }}" aria-label="{{ product.title | escape }}">
+    <div class="product-card__image-wrapper">
+      {%- if product.featured_image -%}
+        <img
+          src="{{ product.featured_image | img_url: '400x400', crop: 'center' }}"
+          srcset="
+            {{ product.featured_image | img_url: '200x200', crop: 'center' }} 200w,
+            {{ product.featured_image | img_url: '400x400', crop: 'center' }} 400w,
+            {{ product.featured_image | img_url: '600x600', crop: 'center' }} 600w
+          "
+          sizes="(min-width: 1200px) 25vw, (min-width: 768px) 33vw, 50vw"
+          alt="{{ product.featured_image.alt | escape | default: product.title | escape }}"
+          width="400"
+          height="400"
+          {% if lazy_load %}loading="lazy"{% endif %}
+          itemprop="image"
+        >
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'product-card__placeholder' }}
+      {%- endif -%}
+
+      {%- if product.compare_at_price > product.price -%}
+        <span class="product-card__badge">{{ 'products.product.sale' | t }}</span>
+      {%- endif -%}
+    </div>
+
+    <div class="product-card__info">
+      {%- if show_vendor -%}
+        <p class="product-card__vendor" itemprop="brand">{{ product.vendor }}</p>
+      {%- endif -%}
+
+      <h3 class="product-card__title" itemprop="name">{{ product.title }}</h3>
+
+      <div class="product-card__price" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+        <meta itemprop="priceCurrency" content="{{ cart.currency.iso_code }}">
+        <meta itemprop="availability" content="https://schema.org/{% if product.available %}InStock{% else %}OutOfStock{% endif %}">
+
+        {%- if product.compare_at_price > product.price -%}
+          <s class="product-card__price--compare">{{ product.compare_at_price | money }}</s>
+        {%- endif -%}
+        <span class="product-card__price--current" itemprop="price" content="{{ product.price | money_without_currency }}">
+          {{ product.price | money }}
+        </span>
+      </div>
+    </div>
+  </a>
+</article>

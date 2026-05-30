@@ -1,0 +1,17 @@
+{
+  "current": {
+    "color_primary": "#0066CC",
+    "color_secondary": "#333333",
+    "color_background": "#FFFFFF",
+    "color_text": "#1A1A1A",
+    "font_heading": "helvetica_n4",
+    "font_body": "helvetica_n4",
+    "font_size_base": 16,
+    "share_image": "",
+    "twitter_handle": "",
+    "facebook_link": "",
+    "instagram_link": "",
+    "contact_email": ""
+  },
+  "presets": {}
+}

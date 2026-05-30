@@ -1,0 +1,75 @@
+{
+  "general": {
+    "pagination": {
+      "label": "Pagination",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "search": {
+      "placeholder": "Search",
+      "submit": "Search"
+    }
+  },
+  "layout": {
+    "navigation": {
+      "title": "Main navigation"
+    },
+    "header": {
+      "search": "Search"
+    },
+    "cart": {
+      "title": "Cart",
+      "items_count": "{{ count }} items in cart"
+    },
+    "footer": {
+      "copyright": "All rights reserved."
+    }
+  },
+  "products": {
+    "product": {
+      "add_to_cart": "Add to cart",
+      "sold_out": "Sold out",
+      "sale": "Sale",
+      "quantity": "Quantity",
+      "description": "Description",
+      "vendor": "Vendor"
+    },
+    "general": {
+      "reviews_with_count": "{{ count }} reviews"
+    }
+  },
+  "collections": {
+    "general": {
+      "no_matches": "Sorry, there are no products in this collection."
+    }
+  },
+  "breadcrumbs": {
+    "home": "Home"
+  },
+  "cart": {
+    "general": {
+      "title": "Your cart",
+      "empty": "Your cart is empty",
+      "checkout": "Check out",
+      "remove": "Remove",
+      "subtotal": "Subtotal"
+    }
+  },
+  "search": {
+    "general": {
+      "title": "Search",
+      "results_with_count": "{{ count }} results for \"{{ terms }}\"",
+      "no_results": "No results for \"{{ terms }}\""
+    }
+  },
+  "blogs": {
+    "general": {
+      "read_more": "Read more"
+    }
+  },
+  "404": {
+    "title": "Page not found",
+    "subtext": "The page you requested does not exist.",
+    "link": "Continue shopping"
+  }
+}

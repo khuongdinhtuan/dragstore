@@ -1,0 +1,136 @@
+{%- comment -%}JSON-LD structured data for rich results.{%- endcomment -%}
+
+{%- if template.name == 'index' -%}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": {{ shop.name | json }},
+    "url": {{ shop.url | json }},
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": {{ shop.url | append: '/search?q={search_term_string}' | json }}
+      },
+      "query-input": "required name=search_term_string"
+    }
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": {{ shop.name | json }},
+    "url": {{ shop.url | json }},
+    {%- if settings.share_image -%}
+    "logo": {{ settings.share_image | img_url: '500x500' | prepend: 'https:' | json }},
+    {%- endif -%}
+    {%- if settings.contact_email != blank -%}
+    "email": {{ settings.contact_email | json }},
+    {%- endif -%}
+    "sameAs": [
+      {%- if settings.facebook_link != blank -%}{{ settings.facebook_link | json }},{%- endif -%}
+      {%- if settings.instagram_link != blank -%}{{ settings.instagram_link | json }},{%- endif -%}
+      {%- if settings.twitter_handle != blank -%}{{ 'https://twitter.com/' | append: settings.twitter_handle | json }},{%- endif -%}
+      ""
+    ]
+  }
+  </script>
+
+{%- elsif template.name == 'product' -%}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": {{ product.title | json }},
+    "url": {{ shop.url | append: product.url | json }},
+    "description": {{ product.description | strip_html | json }},
+    "brand": {
+      "@type": "Brand",
+      "name": {{ product.vendor | json }}
+    },
+    {%- if product.featured_image -%}
+    "image": [
+      {%- for image in product.images limit: 5 -%}
+        {{ image | img_url: '1200x1200' | prepend: 'https:' | json }}{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ],
+    {%- endif -%}
+    "sku": {{ product.selected_or_first_available_variant.sku | json }},
+    "mpn": {{ product.selected_or_first_available_variant.barcode | json }},
+    "offers": {
+      "@type": "AggregateOffer",
+      "priceCurrency": {{ cart.currency.iso_code | json }},
+      "lowPrice": {{ product.price_min | money_without_currency | json }},
+      "highPrice": {{ product.price_max | money_without_currency | json }},
+      "offerCount": {{ product.variants.size }},
+      "offers": [
+        {%- for variant in product.variants -%}
+        {
+          "@type": "Offer",
+          "name": {{ variant.title | json }},
+          "sku": {{ variant.sku | json }},
+          "price": {{ variant.price | money_without_currency | json }},
+          "priceCurrency": {{ cart.currency.iso_code | json }},
+          "availability": "https://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}",
+          "url": {{ shop.url | append: product.url | append: '?variant=' | append: variant.id | json }}
+        }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  }
+  </script>
+
+{%- elsif template.name == 'article' -%}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": {{ article.title | json }},
+    "description": {{ article.excerpt_or_content | strip_html | truncate: 200 | json }},
+    "author": {
+      "@type": "Person",
+      "name": {{ article.author | json }}
+    },
+    "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%SZ' | json }},
+    "dateModified": {{ article.updated_at | date: '%Y-%m-%dT%H:%M:%SZ' | json }},
+    "publisher": {
+      "@type": "Organization",
+      "name": {{ shop.name | json }}
+      {%- if settings.share_image -%}
+      ,"logo": {
+        "@type": "ImageObject",
+        "url": {{ settings.share_image | img_url: '600x60' | prepend: 'https:' | json }}
+      }
+      {%- endif -%}
+    }
+    {%- if article.image -%}
+    ,"image": {{ article.image | img_url: '1200x630' | prepend: 'https:' | json }}
+    {%- endif -%}
+  }
+  </script>
+
+{%- elsif template.name == 'collection' -%}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": {{ collection.title | json }},
+    "description": {{ collection.description | strip_html | json }},
+    "url": {{ shop.url | append: collection.url | json }}
+  }
+  </script>
+
+{%- elsif template.name == 'page' -%}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": {{ page.title | json }},
+    "description": {{ page.content | strip_html | truncate: 200 | json }},
+    "url": {{ shop.url | append: page.url | json }}
+  }
+  </script>
+{%- endif -%}
